@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>H4LO</title>
+<meta name="description" content="The halo marketplace for pump.fun creator fees. Creators list pieces of their coin's creator fees, buyers make offers in SOL, and the board reads every deal from the chain.">
+<meta name="theme-color" content="#070707">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="H4LO">
+<meta property="og:description" content="The halo marketplace for pump.fun creator fees.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="H4LO">
+<meta name="twitter:description" content="The halo marketplace for pump.fun creator fees.">
+<meta name="twitter:image" content="og.png">
+<link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/h4lo.css?v=3">
+<script type="importmap">{"imports":{"three":"./assets/js/three/three.module.min.js"}}</script>
+<script>
+  window.H4LO_CONFIG = {
+    ca: '',        // $H4LO mint, set at launch: shows Buy, Chart and Copy (also set it in api/h4lo-config.json for the halo badge)
+    x: ''          // https://x.com/... : shows the X button
+  };
+  (function () { var d = document.documentElement, rm = matchMedia('(prefers-reduced-motion: reduce)').matches, seen = false;
+    try { seen = sessionStorage.getItem('h4lo:intro') === '1'; } catch (e) {}
+    var p = new URLSearchParams(location.search);
+    if (!rm && (p.has('intro') || (!seen && !location.hash)) && !p.has('nointro')) d.classList.add('intro');
+    d.classList.add('js'); })();
+</script>
+</head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="-30 -12 60 24"><ellipse rx="24" ry="7.5" fill="none" stroke="#FF5A1F" stroke-width="2.4"/></svg></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="H4LO home"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mark" width="400" height="500"/></svg><b>H4LO</b></a>
+  <nav class="links" id="links">
+    <a href="#why">Why</a><a href="#board">Board</a><a href="#check">Check</a><a href="#halo">Halo</a><a href="#price">Price</a><a href="#settle">Settle</a><a href="#token">$H4LO</a><a href="#ask">Ask</a><a href="#faq">FAQ</a>
+  </nav>
+  <div class="nact"><span id="cfgNav"></span><div class="acct" id="acct"><button class="btn pri sm" id="wbtn">Connect</button><div class="wmenu" id="wmenu" hidden></div></div><button class="menu" id="menu" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></div>
+</header>
+
+<aside class="rail" id="rail" aria-label="Chapters">
+  <svg class="rail-halo" viewBox="-60 -22 120 44" id="railHalo" aria-hidden="true"></svg>
+  <a href="#board" data-ch="0"><i></i><span>Board</span></a>
+  <a href="#check" data-ch="1"><i></i><span>Check</span></a>
+  <a href="#halo" data-ch="2"><i></i><span>Halo</span></a>
+  <a href="#price" data-ch="3"><i></i><span>Price</span></a>
+  <a href="#settle" data-ch="4"><i></i><span>Settle</span></a>
+</aside>
+
+<main>
+<!-- ============================================================ hero -->
+<section class="hero" id="top">
+  <canvas id="heroCanvas" aria-label="A black robot arm under a single light, setting pieces into a ring. Its halo lights one piece for every piece placed."></canvas>
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <p class="kick mono">H4LO <span>/</span> creator fees, for sale</p>
+    <h1 id="h1" class="split">The halo marketplace for pump.fun creator fees.</h1>
+    <p class="sub rv">Every pump.fun trade pays the coin's creator. Creators list pieces of that income, buyers make offers in SOL, and the board reads every deal from the chain. When the split is written, the halo lights.</p>
+    <div class="cta rv"><a class="btn pri" href="#board">Open the board</a><a class="btn" href="#loop">How a deal works</a><span id="cfgHero"></span></div>
+    <dl class="live rv mono">
+      <div><dt>SOL</dt><dd id="lv-sol">—</dd></div>
+      <div><dt>For sale</dt><dd id="lv-list">—</dd></div>
+      <div><dt>Offers</dt><dd id="lv-offers">—</dd></div>
+      <div><dt>Haloed</dt><dd id="lv-deals">—</dd></div>
+      <div class="cfg-only" hidden><dt>$H4LO mcap</dt><dd id="lv-mc">—</dd></div>
+    </dl>
+  </div>
+  <a class="scrollhint mono" href="#why">Scroll</a>
+</section>
+
+<div class="tape" aria-hidden="true"><div class="tape-in mono">
+  <span>Creator fees</span><i></i><span>Listed on-chain</span><i></i><span>Offers in SOL</span><i></i><span>Only the fee owner can list</span><i></i><span>Written once</span><i></i><span>Locked by pump.fun</span><i></i><span>Nobody holds your SOL</span><i></i>
+  <span>Creator fees</span><i></i><span>Listed on-chain</span><i></i><span>Offers in SOL</span><i></i><span>Only the fee owner can list</span><i></i><span>Written once</span><i></i><span>Locked by pump.fun</span><i></i><span>Nobody holds your SOL</span><i></i>
+</div></div>
+
+<!-- ============================================================ 00 why -->
+<section class="band" id="why">
+  <div class="wrap">
+    <p class="eyebrow mono rv">00 <span>—</span> Why</p>
+    <h2 class="split">Every trade pays the creator. Now that income has a market.</h2>
+    <div class="cols">
+      <p class="lead rv">pump.fun pays a coin's creator a fee on every trade, on the bonding curve and after the coin graduates to PumpSwap. The rate follows pump.fun's fee schedule, which moves with market cap. For a coin people keep trading, it is income that keeps arriving.</p>
+      <p class="lead rv">There was nowhere to sell it. pump.fun's creator fee sharing lets the creator split those fees across up to ten wallets, written once and then locked. H4LO is the market for that split: creators list pieces, buyers make offers, and the board shows when a deal is done.</p>
+    </div>
+    <div class="stats">
+      <article class="stat rv"><b data-count="10">0</b><span>wallets can share one coin's creator fees</span><a href="https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATOR_FEE_SHARING.md" target="_blank" rel="noopener">pump.fun docs</a></article>
+      <article class="stat rv"><b data-count="1">0</b><span>time the split can be written. Then it locks.</span><a href="https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATOR_FEE_SHARING.md" target="_blank" rel="noopener">pump.fun docs</a></article>
+      <article class="stat rv"><b data-count="0">0</b><span>claims needed: anyone can push payouts to the split</span><a href="https://github.com/pump-fun/pump-public-docs/blob/main/docs/instructions/CREATOR_FEE_SHARING.md" target="_blank" rel="noopener">pump.fun docs</a></article>
+      <article class="stat rv"><b data-count="5">0</b><span>pieces in a halo, 20% of the fees each</span><a href="#halo">H4LO</a></article>
+    </div>
+    <p class="punch rv">Creators get SOL today. Buyers get the trades of tomorrow. The chain keeps the score.</p>
+  </div>
+</section>
+
+<!-- ============================================================ how a deal works -->
+<section class="loop" id="loop">
+  <div class="loop-pin">
+    <div class="loop-copy">
+      <p class="eyebrow mono">How a deal works</p>
+      <h2>From listing to halo.</h2>
+      <ol class="loop-steps">
+        <li><b>The creator lists</b><span>One to five pieces of the coin's creator fees, priced in SOL. Only the wallet that controls the fees can sign it.</span></li>
+        <li><b>Buyers offer</b><span>Anyone can offer SOL for pieces of an open coin. Offers are signed too, and the board shows what each wallet holds.</span></li>
+        <li><b>You agree</b><span>Talk it through on X or Telegram. H4LO never holds the SOL: you pay each other, best in parts.</span></li>
+        <li><b>The split is written once</b><span>The creator sets pump.fun's fee sharing with the buyer's wallet. pump.fun allows one change, then locks it.</span></li>
+        <li><b>The halo lights</b><span>The board sees the buyer in the split and marks the deal done. From then on, every trade pays the buyer too.</span></li>
+      </ol>
+      <div class="loop-prog"><i></i></div>
+    </div>
+    <canvas id="loopCanvas" aria-label="A coin listed in five pieces, offers arriving, a payment between two wallets, the split locking and fees flowing to the buyer"></canvas>
+  </div>
+</section>
+
+<div class="tape tape2" aria-hidden="true"><div class="tape-in mono" id="tape2"></div></div>
+
+<!-- ============================================================ 01 board -->
+<section class="band ch" id="board" data-ch="0">
+  <div class="wrap">
+    <p class="eyebrow mono rv">01 <span>—</span> The board</p>
+    <div class="head2">
+      <h2 class="split">Creator fees for sale, right now.</h2>
+      <p class="lead rv">Every post is a Solana memo signed by the wallet that made it. The board reads them back from the chain and checks each coin against pump.fun's own accounts before it shows a listing. No database, no sign-up.</p>
+    </div>
+    <div class="mkt rv">
+      <div class="mkt-bar">
+        <div class="seg" id="tabs" role="tablist">
+          <button data-t="list" class="on" role="tab">For sale <i id="n-list">—</i></button>
+          <button data-t="offer" role="tab">Offers <i id="n-offer">—</i></button>
+          <button data-t="deal" role="tab">Haloed <i id="n-deal">—</i></button>
+          <button data-t="trend" role="tab">Trending coins</button>
+          <button data-t="mine" role="tab" id="tabMine" hidden>Mine</button>
+        </div>
+        <div class="mkt-act"><button class="btn sm" id="btnOffer">Make an offer</button><button class="btn pri sm" id="btnList">List your fees</button></div>
+      </div>
+      <div class="mkt-body" id="mktBody" aria-live="polite"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+      <p class="mkt-foot mono" id="mktFoot"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 02 check -->
+<section class="band ch" id="check" data-ch="1">
+  <div class="wrap">
+    <p class="eyebrow mono rv">02 <span>—</span> Check a coin</p>
+    <div class="head2">
+      <h2 class="split">Paste any pump.fun coin.</h2>
+      <p class="lead rv">H4LO reads the coin's creator fees from pump.fun's accounts: who controls them right now, whether the split is still open or already locked, who is in it, and roughly what the fees earn a day.</p>
+    </div>
+    <form class="look rv" id="lookForm" autocomplete="off"><input id="lookIn" spellcheck="false" placeholder="Coin address (CA)" aria-label="Coin address"><button class="btn pri" id="lookBtn">Check</button></form>
+    <div class="coin-out" id="coinOut"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 03 halo -->
+<section class="band ch" id="halo" data-ch="2">
+  <div class="wrap">
+    <p class="eyebrow mono rv">03 <span>—</span> The halo</p>
+    <div class="head2">
+      <h2 class="split">Five pieces. One halo.</h2>
+      <p class="lead rv">A piece is 20% of a coin's creator fees. A listing sells one to five of them. Once the creator writes the split on pump.fun, the coin's halo is drawn from the chain: the lit pieces are the share that left the creator's wallet.</p>
+    </div>
+    <div class="halo-play rv">
+      <div class="hp-stage"><svg id="hpHalo" viewBox="-120 -46 240 92" role="img" aria-label="A halo of five pieces. Tap a piece to sell it."></svg><p class="mono hp-tip">Tap the pieces</p></div>
+      <div class="hp-copy">
+        <dl class="hp-split mono"><div><dt>Buyer</dt><dd id="hpBuy">0%</dd></div><div><dt>Creator keeps</dt><dd id="hpKeep">100%</dd></div></dl>
+        <p id="hpLine">Nothing sold. The creator keeps every fee.</p>
+        <ul class="hp-rules">
+          <li><b>Up to ten wallets</b><span>A split can pay several buyers at once, as long as it adds up to 100%.</span></li>
+          <li><b>Written once</b><span>pump.fun lets the creator write the split one time. After that, they can't change it.</span></li>
+          <li><b>Paid on every trade</b><span>Fees go out by the split. Anyone can push a payout; nobody has to claim.</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="deals" id="dealsMini"></div>
+  </div>
+</section>
+
+<!-- ============================================================ 04 price -->
+<section class="band ch" id="price" data-ch="3">
+  <div class="wrap">
+    <p class="eyebrow mono rv">04 <span>—</span> Price a stream</p>
+    <div class="head2">
+      <h2 class="split">What is a fee stream worth?</h2>
+      <p class="lead rv">Put in what the coin's creator fees make a day, how many pieces and the price. Check a coin above and its estimate drops in here. This is arithmetic, not a forecast: fees follow trading, and trading can stop.</p>
+    </div>
+    <div class="paid-grid">
+      <div class="calc rv" id="calc">
+        <label>Creator fees per day (SOL)<input id="c-fees" inputmode="decimal" placeholder="0.0"></label>
+        <label>Pieces<span class="pcs" id="c-pcs"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button></span></label>
+        <label>Price (SOL)<input id="c-price" inputmode="decimal" placeholder="0.0"></label>
+        <button type="button" class="btn sm" id="c-use" hidden>Use the coin I checked</button>
+      </div>
+      <div class="formula rv">
+        <p class="mono small">If fees stay where they are</p>
+        <dl class="out mono">
+          <div><dt>Buyer gets a day</dt><dd id="o-day">—</dd></div>
+          <div><dt>Pays back in</dt><dd id="o-back">—</dd></div>
+          <div><dt>30 days</dt><dd id="o-30">—</dd></div>
+          <div><dt>1 year</dt><dd id="o-365">—</dd></div>
+          <div><dt>A year, as % of price</dt><dd id="o-yld">—</dd></div>
+          <div><dt>In dollars, a year</dt><dd id="o-usd">—</dd></div>
+        </dl>
+        <p class="small">Estimates on this page use the coin's 24h volume times its current creator fee rate from pump.fun's fee schedule.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ 05 settle -->
+<section class="band ch" id="settle" data-ch="4">
+  <div class="wrap">
+    <p class="eyebrow mono rv">05 <span>—</span> Settle it</p>
+    <div class="head2">
+      <h2 class="split">The deal is yours. The proof is on-chain.</h2>
+      <p class="lead rv">H4LO is the board, not the middleman. It never holds SOL, fees or keys, and it charges nothing. Two wallets agree, pay each other, and pump.fun's split is the receipt.</p>
+    </div>
+    <ol class="checks rv">
+      <li><b>Agree</b><span>Pieces, price and timing, on X or Telegram from the post.</span></li>
+      <li><b>Pay part</b><span>The buyer sends a first part to the wallet on the listing.</span></li>
+      <li><b>Write the split</b><span>The creator sets pump.fun fee sharing: the buyer's wallet and share, the rest to themselves. It locks after this one change.</span></li>
+      <li><b>Check, then pay the rest</b><span>Check the coin on H4LO. When the buyer shows in the split, the halo is lit and the rest is due.</span></li>
+    </ol>
+    <div class="risks">
+      <article class="card rv"><p class="tag live">The deal is between you</p><h3>Nothing settles on H4LO</h3><p>Paying in parts keeps both sides honest. Never send everything before the split shows on the board.</p></article>
+      <article class="card rv"><p class="tag live">Locked, with one exception</p><h3>pump.fun can still step in</h3><p>The creator can't change a written split. pump.fun's own team can still reassign a coin in a community takeover (CTO).</p></article>
+      <article class="card rv"><p class="tag live">Fees follow trading</p><h3>A stream can dry up</h3><p>No volume, no fees. A coin's past day says nothing certain about its next one.</p></article>
+      <article class="card rv"><p class="tag live">Some coins have no fees to sell</p><h3>Cashback and holder coins</h3><p>Their creator fees go to traders or holders. Coins whose split is already locked can't be sold again.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ specs -->
+<section class="band" id="specs">
+  <div class="wrap">
+    <p class="eyebrow mono rv">06 <span>—</span> Specs</p>
+    <h2 class="split">Every check, every address.</h2>
+    <div class="specs">
+      <div class="spec rv"><h3>pump.fun fee sharing</h3><dl class="mono"><dt>Program</dt><dd>pfeeUx…VojVZ (Pump Fees)</dd><dt>Split account</dt><dd>seeds "sharing-config", mint</dd><dt>Wallets</dt><dd>up to 10</dd><dt>Shares</dt><dd>basis points, sum 10,000</dd><dt>Writes</dt><dd>once, then locked</dd><dt>Payouts</dt><dd>permissionless</dd><dt>After graduation</dt><dd>PumpSwap fees swept in</dd></dl></div>
+      <div class="spec rv"><h3>The board</h3><dl class="mono"><dt>A post</dt><dd>memo "h4lo:{…}" + 0 SOL to the tag</dd><dt>Memo program</dt><dd>MemoSq4g…fcHr</dd><dt>Tag</dt><dd id="specTag">5AZRpn…mLTb</dd><dt>Tag key</dt><dd>none: a program address</dd><dt>Take down</dt><dd>a cancel memo from the same wallet</dd><dt>Network fee</dt><dd>≈ 0.000006 SOL</dd><dt>H4LO fee</dt><dd>none</dd></dl></div>
+      <div class="spec rv"><h3>Checks before a post shows</h3><dl class="mono"><dt>Listing</dt><dd>signer controls the fees now</dd><dt>Open coin</dt><dd>signer is the creator</dd><dt>Sharing on</dt><dd>signer is the split's admin</dd><dt>Locked split</dt><dd>no new listings or offers</dd><dt>Cashback coin</dt><dd>refused</dd><dt>Holder coin</dt><dd>refused</dd><dt>Relay</dt><dd>only H4LO posts</dd></dl></div>
+      <div class="spec rv"><h3>Coin data</h3><dl class="mono"><dt>Accounts</dt><dd>curve, PumpSwap pool, split</dd><dt>Decoded with</dt><dd>@pump-fun/pump-sdk 4.3.1</dd><dt>Fee rate</dt><dd>pump.fun fee schedule, by market cap</dd><dt>Names, volume</dt><dd>Jupiter</dd><dt>Estimate</dt><dd>24h volume × creator rate</dd><dt>Unclaimed</dt><dd>per coin once sharing is on</dd><dt>Done deal</dt><dd>buyer's wallet in a locked split</dd></dl></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ token -->
+<section class="band" id="token">
+  <div class="wrap">
+    <p class="eyebrow mono rv">07 <span>—</span> $H4LO</p>
+    <div class="head2"><h2 class="split">Hold $H4LO, wear the halo.</h2>
+    <p class="lead rv">Posts from wallets holding 1,000,000 $H4LO wear a halo badge and sit at the top of the board, above every other listing and offer. The board reads the balance from the chain each time it loads.</p></div>
+    <div class="tok">
+      <div class="tok-ca rv"><p class="mono small">Contract</p><div class="ca mono" id="caBox">—</div><div class="cta" id="cfgTok"></div></div>
+      <dl class="tok-stats mono rv"><div><dt>Market cap</dt><dd id="tk-mc">—</dd></div><div><dt>Liquidity</dt><dd id="tk-liq">—</dd></div><div><dt>24h volume</dt><dd id="tk-vol">—</dd></div><div><dt>24h change</dt><dd id="tk-chg">—</dd></div><div><dt>24h trades</dt><dd id="tk-tx">—</dd></div><div><dt>SOL</dt><dd id="tk-sol">—</dd></div></dl>
+      <ol class="flow rv"><i class="coin" aria-hidden="true"></i><li><b>Hold</b><span>1,000,000 $H4LO in the wallet you post from.</span></li><li><b>Post</b><span>A listing or an offer, signed as usual.</span></li><li><b>Halo badge</b><span>The board checks your balance on-chain.</span></li><li><b>Top of the board</b><span>Haloed posts are shown first.</span></li></ol>
+      <div class="tok-chart rv" id="tokChart" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ask -->
+<section class="band" id="ask">
+  <div class="wrap">
+    <p class="eyebrow mono rv">08 <span>—</span> Ask H4LO</p>
+    <div class="head2"><h2 class="split">Ask the robot.</h2>
+    <p class="lead rv">H4LO answers questions about the market: listing, offers, splits, pieces and settling safely. It knows only what is on this page, and it never gives financial advice.</p></div>
+    <div class="chat rv">
+      <div class="msgs" id="msgs" aria-live="polite"><div class="msg bot"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mark" width="400" height="500"/></svg><p>Hi, I am H4LO. I keep the board where pump.fun creator fees change hands. Ask me how to list, offer or settle.</p></div></div>
+      <div class="sugg" id="sugg"><button>How do I sell my coin's fees?</button><button>What is a piece?</button><button>How does a deal settle?</button><button>Is my SOL safe?</button></div>
+      <form class="ask" id="askForm" autocomplete="off"><input id="askIn" maxlength="300" placeholder="Ask H4LO something"><button class="btn pri" id="askBtn">Ask</button></form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ faq -->
+<section class="band" id="faq">
+  <div class="wrap narrow">
+    <p class="eyebrow mono rv">09 <span>—</span> FAQ</p>
+    <h2 class="split">Questions.</h2>
+    <div class="faq" id="faqList">
+      <details class="rv"><summary>Does H4LO hold my SOL or my fees?</summary><p>No. H4LO is a board. Posts are memos your wallet signs; deals are paid wallet to wallet; fees are paid out by pump.fun to whoever is in the coin's split. H4LO has no key to anything.</p></details>
+      <details class="rv"><summary>Who can list a coin?</summary><p>Only the wallet that controls the coin's creator fees right now: the creator, or the split's admin once fee sharing is on. The board checks pump.fun's accounts and hides any listing that fails.</p></details>
+      <details class="rv"><summary>What is a piece?</summary><p>20% of a coin's creator fees. A listing or an offer is for one to five pieces. The split on pump.fun can be any shares that add up to 100%; pieces keep deals simple.</p></details>
+      <details class="rv"><summary>Why can a split only be written once?</summary><p>That is pump.fun's rule. After the one change, the creator can't edit the split again, which is what makes a sold piece stay sold. Several buyers can be paid in the same split, up to ten wallets.</p></details>
+      <details class="rv"><summary>How does the buyer get paid?</summary><p>pump.fun sends the fees to every wallet in the split by its share. Payouts are permissionless, so anyone can push them; for graduated coins the PumpSwap fees are swept in first.</p></details>
+      <details class="rv"><summary>How does the board know a deal is done?</summary><p>It reads the coin's split. When the split is locked and a wallet other than the creator is in it, the coin moves to Haloed, and offers from wallets in the split are marked as the winners.</p></details>
+      <details class="rv"><summary>What does posting cost?</summary><p>A normal Solana network fee, about 0.000006 SOL. H4LO takes nothing. Taking a post down is another memo from the same wallet.</p></details>
+      <details class="rv"><summary>Which coins can't be sold?</summary><p>Cashback coins, whose creator fees go to traders; holder-reward coins, whose fees go to holders; and coins whose split is already locked.</p></details>
+      <details class="rv"><summary>Can a deal go wrong?</summary><p>Yes, if one side doesn't deliver. Pay in parts and check the split on H4LO before the last payment. pump.fun's own team can also reassign a coin in a community takeover.</p></details>
+      <details class="rv"><summary>Is H4LO part of pump.fun?</summary><p>No. H4LO is independent. It reads pump.fun's public accounts and uses pump.fun's own fee sharing, which any creator can use.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ end -->
+<section class="end" id="end">
+  <div class="wrap">
+    <svg class="end-halo" viewBox="-60 -24 120 48" id="endHalo" aria-hidden="true"></svg>
+    <h2 class="split">Give your fees a halo.</h2>
+    <p class="lead rv">List a piece tonight. The board is open, the chain keeps the record, and nobody stands in the middle.</p>
+    <div class="cta rv"><a class="btn pri" href="#board" data-open="list">List your fees</a><a class="btn" href="#board">Open the board</a><span id="cfgEnd"></span></div>
+  </div>
+</section>
+</main>
+
+<dialog class="dlg" id="postDlg" aria-labelledby="dlgTitle">
+  <form method="dialog" class="dlg-in" id="postForm" autocomplete="off">
+    <div class="dlg-head"><div><p class="mono small" id="dlgKick">New listing</p><h3 id="dlgTitle">List your fees</h3></div><button class="x" value="cancel" aria-label="Close">×</button></div>
+    <label class="fld">Coin address<input id="fMint" spellcheck="false" placeholder="Paste the CA"></label>
+    <div class="fcoin" id="fCoin"></div>
+    <div class="fld">Pieces<div class="fpcs"><svg id="fHalo" viewBox="-60 -24 120 48" aria-hidden="true"></svg><span class="pcs" id="fPcs"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="4">4</button><button type="button" data-p="5">5</button></span><em class="mono" id="fShare"></em></div></div>
+    <label class="fld">Price (SOL)<input id="fPrice" inputmode="decimal" placeholder="0.0"></label>
+    <div class="frow"><label class="fld">X<input id="fX" placeholder="@handle"></label><label class="fld">Telegram<input id="fTg" placeholder="@handle"></label></div>
+    <label class="fld">Note<input id="fNote" maxlength="120" placeholder="Optional, up to 120 characters"></label>
+    <p class="fmsg mono" id="fMsg"></p>
+    <div class="dlg-act"><button type="button" class="btn pri" id="fGo">Sign and post</button></div>
+    <p class="small">Posting is a Solana memo signed by your wallet, about 0.000006 SOL in network fees. H4LO charges nothing and never holds your SOL.</p>
+  </form>
+</dialog>
+<div class="toast mono" id="toast" role="status" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="300 228 400 500"><path d="M332 290 A168 48 0 1 0 668 290 A168 48 0 1 0 332 290 Z M362 282.8 A138 29.4 0 1 0 638 282.8 A138 29.4 0 1 0 362 282.8 Z" fill="#FF5A1F" fill-rule="evenodd"/><rect x="318" y="372" width="364" height="300" rx="112" fill="#EEEBE4"/><rect x="380" y="474" width="240" height="96" rx="48" fill="#0A0A0B"/><circle cx="452" cy="522" r="19" fill="#FF5A1F"/><circle cx="548" cy="522" r="19" fill="#FF5A1F"/><rect x="468" y="672" width="64" height="44" fill="#EEEBE4"/></symbol>
+</svg>
+
+<script src="assets/js/app.js?v=3"></script>
+<script type="module" src="assets/js/hero.js?v=3"></script>
+<script type="module" src="assets/js/loop.js?v=2"></script>
+<script type="module" src="assets/js/market.js?v=1"></script>
+</body>
+</html>
