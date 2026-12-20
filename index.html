@@ -18,7 +18,7 @@
 <meta name="twitter:description" content="The halo marketplace for robots to move like humans.">
 <meta name="twitter:image" content="https://h4lo.vercel.app/og.png">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/h4lo.css?v=5">
+<link rel="stylesheet" href="assets/h4lo.css?v=6">
 <script type="importmap">{"imports":{"three":"./assets/js/three/three.module.min.js"}}</script>
 <script>
   window.H4LO_CONFIG = {
@@ -61,11 +61,6 @@
     <p class="sub">Record a move once. Robots license it in SOL, paid straight to your wallet.</p>
     <div class="cta"><a class="btn pri" href="#teach">Sell a move</a><a class="btn" href="#market">Browse moves</a><span id="cfgHero"></span></div>
   </div>
-  <ol class="hero-steps">
-    <li><a href="#teach"><span class="mono">01</span><b>Record</b><em>Steer the arm here, or film your hands.</em></a></li>
-    <li><a href="#verify"><span class="mono">02</span><b>List</b><em>Checked by replay, posted on-chain with your price.</em></a></li>
-    <li><a href="#market"><span class="mono">03</span><b>License</b><em>A robot pays you in SOL and downloads the move.</em></a></li>
-  </ol>
 </section>
 
 <div class="tape" aria-hidden="true"><div class="tape-in mono">
@@ -334,8 +329,6 @@
       <details class="rv"><summary>Does H4LO hold my SOL?</summary><p>No. A licence is paid wallet to wallet inside one transaction. H4LO builds the transaction, your wallet signs it, and H4LO has no key to anything.</p></details>
       <details class="rv"><summary>What does selling cost?</summary><p>Network fees only, about 0.000006 SOL a memo. A recorded move takes 2 to 17 memos. H4LO takes nothing from a sale.</p></details>
       <details class="rv"><summary>Can a video be checked?</summary><p>No. A video listing is a link, a title and a price. The market can't replay it, so it is shown as a video and buyers judge it themselves.</p></details>
-      <details class="rv"><summary>Can I take a move down?</summary><p>Yes. The wallet that listed it posts a take-down and it leaves the market. Licences already paid stay on-chain.</p></details>
-      <details class="rv"><summary>Is H4LO affiliated with any robot company?</summary><p>No. The research above is cited because it shows the method works.</p></details>
     </div>
   </div>
 </section>
