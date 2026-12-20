@@ -52,7 +52,7 @@ function resize() {
   const w = cv.clientWidth, h = cv.clientHeight; R.setSize(w, h, false); const a = w / h; cam.aspect = a;
   if (a < 0.8) { cam.fov = 52; frame = { p: new THREE.Vector3(0.9, 0.95, 3.5), t: new THREE.Vector3(1.05, 0.38, 0), vx: 0, vy: 0.17 }; }
   else if (a < 1.25) { cam.fov = 44; frame = { p: new THREE.Vector3(0.55, 0.7, 3.2), t: new THREE.Vector3(0.95, 0.45, 0), vx: -0.08, vy: 0.06 }; }
-  else { cam.fov = 36; frame = { p: new THREE.Vector3(0.42, 0.55, 2.9), t: new THREE.Vector3(0.85, 0.45, 0), vx: -0.12, vy: 0 }; }
+  else { cam.fov = 36; frame = { p: new THREE.Vector3(0.42, 0.55, 2.9), t: new THREE.Vector3(0.85, 0.45, 0), vx: a > 1.5 ? -0.2 : -0.14, vy: 0 }; }
   cam.setViewOffset(w, h, frame.vx * w, frame.vy * h, w, h); cam.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();

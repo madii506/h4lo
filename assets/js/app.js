@@ -1,4 +1,4 @@
-/* H4LO page: nav, chapter rail, reveals, motion, live Solana data, $H4LO, Ask H4LO, the halo drawings. The board itself lives in market.js. */
+/* H4LO page: nav, chapter rail, reveals, motion, live Solana data, $H4LO, Ask H4LO, the halo drawings. The market lives in market.js, the sim in teach.js. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const CONFIG = window.H4LO_CONFIG || {};
@@ -26,9 +26,9 @@
     if (CONFIG.x) b.push(`<a class="btn ${big ? '' : 'sm'}" href="${CONFIG.x}" target="_blank" rel="noopener">X</a>`);
     return b.join('');
   }
-  $('#cfgNav').innerHTML = cfgButtons(false); $('#cfgHero').innerHTML = cfgButtons(true); $('#cfgEnd').innerHTML = cfgButtons(true);
+  [['#cfgNav', false], ['#cfgHero', true]].forEach(([s, big]) => { const el = $(s); if (el) el.innerHTML = cfgButtons(big); });
   if (CONFIG.ca) $$('.cfg-only').forEach(e => e.hidden = false);
-  document.addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (!c) return; navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy); const t = c.textContent; c.textContent = 'Copied'; setTimeout(() => c.textContent = t, 1200); });
+  document.addEventListener('click', e => { const c = e.target.closest('[data-copy]'); if (!c) return; try { navigator.clipboard.writeText(c.dataset.copy).catch(() => { }); } catch (er) { } const t = c.textContent; c.textContent = 'Copied'; setTimeout(() => c.textContent = t, 1200); });
 
   // ------------------------------------------------------------ nav, mobile menu, chapter rail
   const nav = $('#nav'), links = $('#links'), menu = $('#menu');
@@ -58,12 +58,8 @@
   $$('.stats, .faq, .checks, .risks, .specs').forEach(g => $$(':scope > .rv', g).forEach((c, i) => c.style.transitionDelay = (i % 6 * 0.07) + 's'));
   window.H4.reveal = el => io.observe(el);
 
-  // the intro: the hero lights itself, then hands over to the words
-  function go() { document.documentElement.classList.add('go'); $('#h1').classList.add('vis'); try { sessionStorage.setItem('h4lo:intro', '1'); } catch (e) { } }
-  if (document.documentElement.classList.contains('intro')) {
-    addEventListener('h4lo:lit', go, { once: true }); setTimeout(go, 4200);
-    const skip = () => go(); addEventListener('wheel', skip, { once: true, passive: true }); addEventListener('touchstart', skip, { once: true, passive: true }); addEventListener('keydown', skip, { once: true });
-  } else { $('#h1').classList.add('vis'); }
+  // no intro: the first screen is there from the start
+  const h1 = $('#h1'); if (h1) h1.classList.add('vis');
 
   // magnetic buttons
   if (!RM && FINE) $$('.btn').forEach(b => { b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * 0.12}px,${(e.clientY - r.top - r.height / 2) * 0.2}px)`; }); b.addEventListener('pointerleave', () => b.style.transform = ''); });
@@ -88,7 +84,7 @@
 
   // ------------------------------------------------------------ live Solana reads: SOL price and network speed
   function getSol() {
-    return fetch('https://lite-api.jup.ag/price/v3?ids=So11111111111111111111111111111111111111112').then(r => r.json()).then(j => { const o = j && j.So11111111111111111111111111111111111111112; const p = o && o.usdPrice; if (!(p > 0)) throw 0; window.H4.sol = p; $('#lv-sol').textContent = '$' + p.toFixed(2); dispatchEvent(new Event('h4lo:sol')); }).catch(() => { });
+    return fetch('https://lite-api.jup.ag/price/v3?ids=So11111111111111111111111111111111111111112').then(r => r.json()).then(j => { const o = j && j.So11111111111111111111111111111111111111112; const p = o && o.usdPrice; if (!(p > 0)) throw 0; window.H4.sol = p; const ts = $('#tk-sol'); if (ts) ts.textContent = '$' + p.toFixed(2); dispatchEvent(new Event('h4lo:sol')); }).catch(() => { });
   }
   const RPCS = ['https://api.mainnet-beta.solana.com', 'https://solana-rpc.publicnode.com'];
   async function rpc(method, params) { for (const u of RPCS) { try { const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) }); const j = await r.json(); if (j.result !== undefined) return j.result; } catch (e) { } } return null; }
@@ -113,15 +109,13 @@
     if (!RM && innerWidth > 860) heads.forEach(h => { const r = h.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return; h.style.translate = `0 ${((r.top - vh / 2) * -0.04).toFixed(1)}px`; }); }
   addEventListener('scroll', par, { passive: true }); par();
 
-  // the closing halo lights piece by piece whenever it comes into view
-  const eh = $('#endHalo'); haloSVG(eh, 0, { rx: 50, ry: 15, sw: 6 });
-  if (eh) { let tm = []; new IntersectionObserver(es => { tm.forEach(clearTimeout); tm = []; if (es[0].isIntersecting) for (let k = 1; k <= 5; k++) tm.push(setTimeout(() => haloSVG(eh, k, { rx: 50, ry: 15, sw: 6 }), RM ? 0 : 260 * k)); else haloSVG(eh, 0, { rx: 50, ry: 15, sw: 6 }); }, { threshold: 0.4 }).observe(eh); }
 
   // ------------------------------------------------------------ the live tape: real numbers only, refreshed as they come in
-  const tape = $('#tape2'); function tapeFill() { if (!tape) return; const t = id => ($(id) || {}).textContent || '—';
-    const it = [['SOL', t('#lv-sol')], ['For sale', t('#lv-list')], ['Offers', t('#lv-offers')], ['Haloed', t('#lv-deals')], ['Solana TPS', window.H4.tps ? window.H4.tps.toLocaleString('en-US') : '—'], ['Pieces in a halo', '5'], ['Wallets per split', '10'], ['Writes per split', '1'], ['H4LO fee', '0']];
-    const one = it.map(([a, b]) => `<span>${a} <b>${b}</b></span><i></i>`).join(''); tape.innerHTML = one + one; }
-  tapeFill(); setInterval(tapeFill, 5000);
+  const tape = $('#tape2'); let tapeKey = '';
+  function tapeFill() { if (!tape) return; const T = (window.H4.board && window.H4.board.totals) || null, n = v => T && v != null ? Number(v).toLocaleString('en-US') : '—';
+    const it = [['Moves for sale', n(T && T.moves)], ['Licences', n(T && T.licences)], ['Paid to movers', T ? (+T.sol || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' SOL' : '—'], ['Movers', n(T && T.movers)], ['SOL', window.H4.sol ? '$' + window.H4.sol.toFixed(2) : '—'], ['Solana TPS', window.H4.tps ? window.H4.tps.toLocaleString('en-US') : '—'], ['Steps a second', '60'], ['Longest move', '30 s'], ['H4LO fee', '0']];
+    const one = it.map(([a, b]) => `<span>${a} <b>${b}</b></span><i></i>`).join(''); if (one === tapeKey) return; tapeKey = one; tape.innerHTML = one + one; }
+  tapeFill(); setInterval(tapeFill, 5000); addEventListener('h4lo:board', tapeFill); addEventListener('h4lo:sol', tapeFill);
 
   // ------------------------------------------------------------ $H4LO: contract, market numbers and chart, only once there is a contract
   const ca = CONFIG.ca; $('#caBox').textContent = ca || '—'; if (!ca) { $('.tok-ca').hidden = true; $('.tok-stats').hidden = true; $('.tok').classList.add('pre'); }
@@ -129,26 +123,26 @@
     const ch = $('#tokChart'); ch.hidden = false; ch.innerHTML = `<iframe title="$H4LO chart" loading="lazy" src="https://dexscreener.com/solana/${ca}?embed=1&theme=dark&info=0&trades=0"></iframe>`;
     const usd = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? '$' + (v / 1e3).toFixed(1) + 'K' : '$' + Math.round(v);
     const pull = async () => { try { const j = await (await fetch('https://api.dexscreener.com/latest/dex/tokens/' + ca)).json(); const ps = (j.pairs || []).sort((a, b) => (b.liquidity && b.liquidity.usd || 0) - (a.liquidity && a.liquidity.usd || 0)); const p = ps[0]; if (!p) return;
-      $('#tk-mc').textContent = p.marketCap ? usd(p.marketCap) : '—'; $('#lv-mc').textContent = p.marketCap ? usd(p.marketCap) : '—'; $('#tk-liq').textContent = p.liquidity && p.liquidity.usd ? usd(p.liquidity.usd) : '—'; $('#tk-vol').textContent = usd(ps.reduce((a, q) => a + (q.volume && q.volume.h24 || 0), 0));
+      $('#tk-mc').textContent = p.marketCap ? usd(p.marketCap) : '—'; $('#tk-liq').textContent = p.liquidity && p.liquidity.usd ? usd(p.liquidity.usd) : '—'; $('#tk-vol').textContent = usd(ps.reduce((a, q) => a + (q.volume && q.volume.h24 || 0), 0));
       const c = p.priceChange && p.priceChange.h24; $('#tk-chg').textContent = c == null ? '—' : (c > 0 ? '+' : '') + c.toFixed(1) + '%'; const t = p.txns && p.txns.h24; $('#tk-tx').textContent = t ? (t.buys + t.sells).toLocaleString('en-US') : '—'; } catch (e) { } };
     pull(); setInterval(pull, 45000); }
-  setInterval(() => { const s = $('#lv-sol').textContent; if (s && s !== '—') $('#tk-sol').textContent = s; }, 2000);
 
   // ------------------------------------------------------------ Ask H4LO. The model answers on the live site; if it can't be reached, H4LO answers from the facts on this page.
   const FACTS = [
-    [/safe|scam|trust|risk|hold my|custod|escrow/, 'H4LO never holds SOL, fees or keys. A deal is paid wallet to wallet, so pay in parts and check the coin on H4LO before the last payment: when the buyer shows in the locked split, the halo is lit.'],
-    [/settle|deal|pay(ment)?\b|after (i|we) agree|close/, 'Agree on pieces and price. The buyer pays a first part, the creator sets pump.fun fee sharing with the buyer\u2019s wallet and share, and it locks after that one change. Check the coin here, then the buyer pays the rest.'],
-    [/piece|halo|20%|percent/, 'A piece is 20% of a coin\u2019s creator fees. A listing or offer is for one to five pieces. When the split is written on pump.fun, the coin\u2019s halo lights the pieces that left the creator\u2019s wallet.'],
-    [/lock|once|change|edit/, 'pump.fun lets a creator write a coin\u2019s fee split one time. After that the creator can\u2019t change it, so a sold piece stays sold. pump.fun\u2019s own team can still reassign a coin in a community takeover.'],
-    [/sell|list|my coin|creator|dev/, 'Connect the wallet that controls your coin\u2019s creator fees, press List your fees, pick pieces and a price, and sign. The listing is a Solana memo; the board checks pump.fun before it shows it.'],
-    [/offer|buy|bid/, 'Press Make an offer, paste the coin, pick pieces and a price in SOL, and sign. Offers work on any coin whose split is still open. The creator sees it on the board and can reach you on X or Telegram.'],
-    [/cost|fee to post|charge|free/, 'Posting is a memo your wallet signs, about 0.000006 SOL in network fees. H4LO charges nothing.'],
-    [/token|\bca\b|contract|\$h4lo|chart/, () => CONFIG.ca ? `The $H4LO contract is ${CONFIG.ca}. Posts from wallets holding 1,000,000 $H4LO wear a halo badge and sit at the top of the board. None of this is financial advice.` : 'Posts from wallets holding 1,000,000 $H4LO wear a halo badge and sit at the top of the board. The contract goes up on this page and in the pinned post at the same moment.'],
-    [/worth|price|value|yield|earn|how much/, 'Fees follow trading. The Price section multiplies a coin\u2019s fees per day by the pieces and compares that with the price. It is arithmetic, not a forecast: if trading stops, so do the fees.'],
-    [/cashback|holder|can'?t|cannot/, 'Cashback coins pay their creator fees to traders and holder-reward coins pay them to holders, so there is nothing to sell. Coins whose split is already locked can\u2019t be sold again.'],
-    [/who|what are you|what is h4lo|your name|hello|hi\b|hey/, 'I am H4LO, the robot who keeps the board where pump.fun creator fees change hands. Creators list pieces, buyers offer SOL, and I light the halo when the chain shows the deal.']
+    [/safe|scam|trust|risk|hold my|custod|escrow/, 'H4LO never holds SOL or keys. A licence is paid wallet to wallet inside one transaction, together with the licence memo, and your wallet shows the amount before you sign.'],
+    [/robot|agent|api|buy one|how does a robot|program/, 'A robot or agent reads /api/h4lo?a=board, builds a licence with POST ?a=build (kind "buy", the move id, its wallet), signs it with its own key and sends it to ?a=send. Then it downloads the move from ?a=move&id=. The For robots section has the code.'],
+    [/file|format|json|download|inside|what is in/, 'A move file is h4lo-move-v1 JSON: the task seed, 60 steps a second, and one [vx, vy, vz, grip] command per step, plus the list of licences. Replay it from the seed and you get the same move.'],
+    [/check|verify|replay|fake|cheat/, 'A recorded move is replayed from its seed, command by command, before it is posted and again when the market reads it from the chain. It must finish the task, never move faster than the arm can, and last 1.2 to 30 seconds.'],
+    [/video|film|camera|hands/, 'You can also list a link to a video of your hands doing a task, with a title and a price. The market can\u2019t replay a video, so it is shown as a video and buyers judge it themselves.'],
+    [/sell|list|record|make money|earn/, 'Record a move in the sim, then press Sell on it under Your moves. Set a price in SOL and sign: the whole move goes on-chain as a few memos plus the listing. Robots pay you directly when they license it.'],
+    [/licen|what do (i|they) get|rights/, 'A licence is a payment to the seller and a licence memo in one transaction, so the chain shows who paid whom for which move. The move data itself is public on-chain; the licence is the paid record.'],
+    [/cost|fee|charge|free/, 'Selling costs network fees only, about 0.000006 SOL a memo. A recorded move takes 2 to 17 memos. H4LO takes nothing from a sale.'],
+    [/token|\bca\b|contract|\$h4lo|chart|hold/, () => CONFIG.ca ? `The $H4LO contract is ${CONFIG.ca}. Wallets holding 1,000,000 $H4LO can sell moves and their listings sit at the top. None of this is financial advice.` : 'Wallets holding 1,000,000 $H4LO can sell moves and their listings sit at the top of the market. The contract goes up on this page and in the pinned post at the same moment.'],
+    [/train|learn|network|brain/, 'Press Train and a small network learns from your checked moves on your device, the way a buyer\u2019s robot learns from licensed ones. Then it drives 20 tasks it never saw, and its halo lights one skill at a time.'],
+    [/take down|remove|delete|cancel/, 'The wallet that listed a move can take it down with one more memo. Licences already paid stay on-chain.'],
+    [/who|what are you|what is h4lo|your name|hello|hi\b|hey/, 'I am H4LO, the robot who keeps the market where human moves are sold to robots. People record moves, robots license them in SOL, and the chain keeps every record.']
   ];
-  function local(q) { const s = q.toLowerCase(); for (const [re, a] of FACTS) if (re.test(s)) return typeof a === 'function' ? a() : a; return 'I can tell you how to list your coin\u2019s fees, how to make an offer, what a piece is, how a deal settles and how to stay safe. Pick one.'; }
+  function local(q) { const s = q.toLowerCase(); for (const [re, a] of FACTS) if (re.test(s)) return typeof a === 'function' ? a() : a; return 'I can tell you how to record and sell a move, how a robot licenses one, what is in a move file and how payments stay safe. Pick one.'; }
   const form = $('#askForm'), inp = $('#askIn'), box = $('#msgs'); const HIST = [];
   const add = (who, text) => { const m = document.createElement('div'); m.className = 'msg ' + who; m.innerHTML = (who === 'bot' ? '<svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mark" width="400" height="500"/></svg>' : '') + '<p></p>'; m.querySelector('p').textContent = text; box.appendChild(m); box.scrollTop = box.scrollHeight; return m; };
   async function ask(q) { q = String(q || '').trim(); if (!q) return; add('me', q); inp.value = ''; const t = add('bot typing', ''); t.querySelector('p').innerHTML = '<i></i><i></i><i></i>'; $('#askBtn').disabled = true;
