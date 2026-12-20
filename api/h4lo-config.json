@@ -1,1 +1,1 @@
-{ "ca": "", "holdMin": 1000000 }
+{ "ca": "", "holdMin": 1000000, "maxPrice": 100 }
