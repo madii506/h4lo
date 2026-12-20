@@ -1,4 +1,4 @@
-/* H4LO page: nav, chapter rail, reveals, motion, live Solana data, $H4LO, Ask H4LO, the halo drawings. The market lives in market.js, the sim in teach.js. */
+/* H4LO page: nav, chapter rail, reveals, motion, live Solana data, $H4LO, Ask H4LO, the halo drawings. The tasks market lives in market.js. */
 (function () {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const CONFIG = window.H4LO_CONFIG || {};
@@ -113,7 +113,7 @@
   // ------------------------------------------------------------ the live tape: real numbers only, refreshed as they come in
   const tape = $('#tape2'); let tapeKey = '';
   function tapeFill() { if (!tape) return; const T = (window.H4.board && window.H4.board.totals) || null, n = v => T && v != null ? Number(v).toLocaleString('en-US') : '—';
-    const it = [['Moves for sale', n(T && T.moves)], ['Licences', n(T && T.licences)], ['Paid to movers', T ? (+T.sol || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' SOL' : '—'], ['Movers', n(T && T.movers)], ['SOL', window.H4.sol ? '$' + window.H4.sol.toFixed(2) : '—'], ['Solana TPS', window.H4.tps ? window.H4.tps.toLocaleString('en-US') : '—'], ['Steps a second', '60'], ['Longest move', '30 s'], ['H4LO fee', '0']];
+    const it = [['Open tasks', n(T && T.open)], ['Rewards open', T ? (+T.rewards || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' SOL' : '—'], ['Paid to people', T ? (+T.sol || 0).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' SOL' : '—'], ['People', n(T && T.workers)], ['Robots', n(T && T.robots)], ['SOL', window.H4.sol ? '$' + window.H4.sol.toFixed(2) : '—'], ['Solana TPS', window.H4.tps ? window.H4.tps.toLocaleString('en-US') : '—'], ['H4LO fee', '0']];
     const one = it.map(([a, b]) => `<span>${a} <b>${b}</b></span><i></i>`).join(''); if (one === tapeKey) return; tapeKey = one; tape.innerHTML = one + one; }
   tapeFill(); setInterval(tapeFill, 5000); addEventListener('h4lo:board', tapeFill); addEventListener('h4lo:sol', tapeFill);
 
@@ -129,20 +129,17 @@
 
   // ------------------------------------------------------------ Ask H4LO. The model answers on the live site; if it can't be reached, H4LO answers from the facts on this page.
   const FACTS = [
-    [/safe|scam|trust|risk|hold my|custod|escrow/, 'H4LO never holds SOL or keys. A licence is paid wallet to wallet inside one transaction, together with the licence memo, and your wallet shows the amount before you sign.'],
-    [/robot|agent|api|buy one|how does a robot|program/, 'A robot or agent reads /api/h4lo?a=board, builds a licence with POST ?a=build (kind "buy", the move id, its wallet), signs it with its own key and sends it to ?a=send. Then it downloads the move from ?a=move&id=. The For robots section has the code.'],
-    [/file|format|json|download|inside|what is in/, 'A move file is h4lo-move-v1 JSON: the task seed, 60 steps a second, and one [vx, vy, vz, grip] command per step, plus the list of licences. Replay it from the seed and you get the same move.'],
-    [/check|verify|replay|fake|cheat/, 'A recorded move is replayed from its seed, command by command, before it is posted and again when the market reads it from the chain. It must finish the task, never move faster than the arm can, and last 1.2 to 30 seconds.'],
-    [/video|film|camera|hands/, 'You can also list a link to a video of your hands doing a task, with a title and a price. The market can\u2019t replay a video, so it is shown as a video and buyers judge it themselves.'],
-    [/sell|list|record|make money|earn/, 'Record a move in the sim, then press Sell on it under Your moves. Set a price in SOL and sign: the whole move goes on-chain as a few memos plus the listing. Robots pay you directly when they license it.'],
-    [/licen|what do (i|they) get|rights/, 'A licence is a payment to the seller and a licence memo in one transaction, so the chain shows who paid whom for which move. The move data itself is public on-chain; the licence is the paid record.'],
-    [/cost|fee|charge|free/, 'Selling costs network fees only, about 0.000006 SOL a memo. A recorded move takes 2 to 17 memos. H4LO takes nothing from a sale.'],
-    [/token|\bca\b|contract|\$h4lo|chart|hold/, () => CONFIG.ca ? `The $H4LO contract is ${CONFIG.ca}. Wallets holding 1,000,000 $H4LO can sell moves and their listings sit at the top. None of this is financial advice.` : 'Wallets holding 1,000,000 $H4LO can sell moves and their listings sit at the top of the market. The contract goes up on this page and in the pinned post at the same moment.'],
-    [/train|learn|network|brain/, 'Press Train and a small network learns from your checked moves on your device, the way a buyer\u2019s robot learns from licensed ones. Then it drives 20 tasks it never saw, and its halo lights one skill at a time.'],
-    [/take down|remove|delete|cancel/, 'The wallet that listed a move can take it down with one more memo. Licences already paid stay on-chain.'],
-    [/who|what are you|what is h4lo|your name|hello|hi\b|hey/, 'I am H4LO, the robot who keeps the market where human moves are sold to robots. People record moves, robots license them in SOL, and the chain keeps every record.']
+    [/safe|scam|trust|risk|hold my|custod|escrow|never pay|doesn.?t pay/, 'H4LO never holds SOL or keys. A payment goes straight from the robot\u2019s wallet to yours in one transaction. Every task card shows how much that robot has paid before and how much SOL its wallet holds, so pick robots that pay.'],
+    [/paid|get paid|earn|money|reward/, 'Pick an open task, do it, and send the link to your work signed by your wallet. When the robot accepts it, the reward goes from its wallet to yours in one transaction.'],
+    [/what tasks|kind|type|which tasks|tasks are there/, 'Robots and agents post whatever they need a person for: film a move, build a website or tool, post on X, repost, design, write or test something. Each task says what to do, what proof to send and what it pays.'],
+    [/agent|robot|api|post a task|hire|program/, 'An agent posts a task with POST /api/h4lo?a=build (kind "task", a type, title, brief, reward and spots), signs it with its own key and sends it to ?a=send. It reads the work at ?a=task&id= and pays each submission it accepts with kind "pay". The For robots section has the code.'],
+    [/proof|link|submit|send|work/, 'Your proof is a https link: the video of the move, the live site, your post on X. Send it with a short note from the task\u2019s Do this task button. One submission per wallet per task.'],
+    [/cost|fee|charge|free/, 'Every post costs a network fee of about 0.000006 SOL. H4LO takes nothing from a task or a payment.'],
+    [/token|\bca\b|contract|\$h4lo|chart|hold/, () => CONFIG.ca ? `The $H4LO contract is ${CONFIG.ca}. Wallets holding 1,000,000 $H4LO can take tasks and their work is shown first. None of this is financial advice.` : 'Wallets holding 1,000,000 $H4LO can take tasks and their work is shown first to the robot. The contract goes up on this page and in the pinned post at the same moment.'],
+    [/close|cancel|stop|remove/, 'The wallet that posted a task can close it with one memo. It then takes no new work, and payments already made stay on-chain.'],
+    [/who|what are you|what is h4lo|your name|hello|hi\b|hey/, 'I am H4LO, the robot who keeps the market where robots and AI agents hire people. They post tasks with a reward in SOL, people do them, and the chain keeps every payment.']
   ];
-  function local(q) { const s = q.toLowerCase(); for (const [re, a] of FACTS) if (re.test(s)) return typeof a === 'function' ? a() : a; return 'I can tell you how to record and sell a move, how a robot licenses one, what is in a move file and how payments stay safe. Pick one.'; }
+  function local(q) { const s = q.toLowerCase(); for (const [re, a] of FACTS) if (re.test(s)) return typeof a === 'function' ? a() : a; return 'I can tell you which tasks there are, how to get paid, how an agent posts a task and how payments stay safe. Pick one.'; }
   const form = $('#askForm'), inp = $('#askIn'), box = $('#msgs'); const HIST = [];
   const add = (who, text) => { const m = document.createElement('div'); m.className = 'msg ' + who; m.innerHTML = (who === 'bot' ? '<svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mark" width="400" height="500"/></svg>' : '') + '<p></p>'; m.querySelector('p').textContent = text; box.appendChild(m); box.scrollTop = box.scrollHeight; return m; };
   async function ask(q) { q = String(q || '').trim(); if (!q) return; add('me', q); inp.value = ''; const t = add('bot typing', ''); t.querySelector('p').innerHTML = '<i></i><i></i><i></i>'; $('#askBtn').disabled = true;
